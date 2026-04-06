@@ -1,0 +1,14 @@
+*.o
+*.obj
+*.d
+*.lib
+*.a
+*.dll
+*.so
+*.out
+*.swp
+.env
+/out
+/musics
+/bpm_calculator
+/build/*
