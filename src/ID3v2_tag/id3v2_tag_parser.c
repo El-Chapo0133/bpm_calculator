@@ -6,6 +6,8 @@ char *prepare_id3v2_tag_buffer(ID3v2 id3v2, char *buffer) {
         char *tags_buffer;
 
         size = id3v2_calc_size(id3v2.size);
+        tags_buffer = malloc(size);
+        assert(tags_buffer);
         memcpy(tags_buffer, buffer + ID3v2_LENGTH, size);
 
         return (tags_buffer);
@@ -25,18 +27,18 @@ ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
                 memcpy(&tag_temp, buffer + offset, 4);
                 if (!check_tag_exists(tag_tree_head, tag_temp)) {
                         /* checks for 4 `\0` which indicate the end of tag list */
+                        early_end = true;
                         for (i = 0; i < 4; i++) {
-                                if (tag_temp[i] != '\0')
-                                        early_end = true;
+                                if (tag_temp[i] != 0) {
+                                        early_end = false;
+                                        break;
+                                }
                         }
                         /* TODO: try to find a size */
                         if (early_end) {
                                 /* this should return the offset */
                                 break;
                         }
-                }
-                else {
-                        break;
                 }
                 
                 /* memcpy the header of the tag (tag, flags and size) */
@@ -77,6 +79,19 @@ ID3v2_tag *create_new_tag(ID3v2_tag_header header) {
         return (tag);
 }
 
+void free_id3v2_tags(ID3v2_tag *head) {
+        ID3v2_tag *current, *temp;
+
+        current = head;
+        while (current) {
+                temp = current->next;
+                free(current->data);
+                free(current);
+
+                current = temp;
+        }
+}
+
 void print_tags(ID3v2_tag *tag_head) {
         ID3v2_tag *current = tag_head;
         int i, tag_data_size;
@@ -103,7 +118,7 @@ void print_tags(ID3v2_tag *tag_head) {
                         }
                 }
 
-                printf("\n==========================\n");
+                printf("\n========================\n");
 
                 current = current->next;
         }

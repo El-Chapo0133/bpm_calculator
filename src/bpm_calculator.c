@@ -10,15 +10,16 @@ int main(int argc, char **argv) {
         f = open_file_from_args(argc, argv);
         if (!f) {
                 printf("No mp3 file given :(\n");
-                return EXIT_FAILURE;
+                return (EXIT_FAILURE);
         }
 
         buffer = malloc_and_load_file(f);
         buffer_size = get_file_size(f);
 
+        /* ID3v2 is REQUIRED */
         if (!has_id3v2(buffer, buffer_size)) {
-                printf("No ID3v2 found, file is ICORRECT!\n");
-                return EXIT_FAILURE;
+                printf("No ID3v2 found, file is INCORRECT or CORRUPTED!\n");
+                return (EXIT_FAILURE);
         }
 
         id3v2 = process_id3v2(buffer);
@@ -32,6 +33,10 @@ int main(int argc, char **argv) {
         tag_head = parse_id3v2_tags(tag_buffer, id3v2_calc_size(id3v2.size));
         print_tags(tag_head);
 
-        return EXIT_SUCCESS;
+        free(tag_buffer);
+        free_id3v2_tags(tag_head);
+        fclose(f);
+
+        return (EXIT_SUCCESS);
 }
 

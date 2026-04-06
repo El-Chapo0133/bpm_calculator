@@ -18,9 +18,15 @@ typedef struct ID3v2_tag {
         struct ID3v2_tag *next;
 } ID3v2_tag;
 
+/* memcpy the mp3 buffer at the right size for tag parsing */
 char *prepare_id3v2_tag_buffer(ID3v2 id3v2, char *buffer);
+/* parse the given buffer into a list of ID3v2_tag */
 ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size);
+/* create a new ID3v2_tag from the given tag header */
 ID3v2_tag *create_new_tag(ID3v2_tag_header header);
+/* print the tags in a nice way */
 void print_tags(ID3v2_tag *tag_head);
+/* crawls through the list to free the buffers and the tags */
+void free_id3v2_tags(ID3v2_tag *head);
 
 #endif
