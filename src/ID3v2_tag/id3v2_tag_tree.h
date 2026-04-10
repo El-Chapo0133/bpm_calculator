@@ -2,8 +2,8 @@
 #define ID3V2_TAG_TREE
 
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define TAG_COUNT 84
 #define TAG_LENGTH 4

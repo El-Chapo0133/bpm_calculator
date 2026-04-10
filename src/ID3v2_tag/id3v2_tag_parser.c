@@ -26,7 +26,8 @@ ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
                 /* checks if the next tag is a valid tag */
                 memcpy(&tag_temp, buffer + offset, 4);
                 if (!check_tag_exists(tag_tree_head, tag_temp)) {
-                        /* checks for 4 `\0` which indicate the end of tag list */
+                        /* checks for 4 `\0` which indicate the end of tag list
+                         */
                         early_end = true;
                         for (i = 0; i < 4; i++) {
                                 if (tag_temp[i] != 0) {
@@ -40,15 +41,15 @@ ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
                                 break;
                         }
                 }
-                
+
                 /* memcpy the header of the tag (tag, flags and size) */
-                memcpy(&current_header, buffer + offset, ID3V2_TAG_HEADER_LENGTH);
+                memcpy(&current_header, buffer + offset,
+                       ID3V2_TAG_HEADER_LENGTH);
                 tag_data_size = id3v2_calc_size(current_header.size);
                 if (!tag_head) { /* first tag */
                         tag_head = create_new_tag(current_header);
                         current = tag_head;
-                }
-                else {
+                } else {
                         current->next = create_new_tag(current_header);
                         current = current->next;
                 }
@@ -69,7 +70,7 @@ ID3v2_tag *create_new_tag(ID3v2_tag_header header) {
         assert(tag);
         buffer = malloc(id3v2_calc_size(header.size));
         assert(buffer);
-        
+
         /* can't memcpy(&tag, &header, sizeof(ID3v2_tag_header)); */
         memcpy(&tag->tag, &header.tag, 4);
         memcpy(&tag->size, &header.size, 4);
@@ -112,8 +113,7 @@ void print_tags(ID3v2_tag *tag_head) {
                 for (i = 0; i < tag_data_size; i++) {
                         if (current->data[i] == 0) { /* NULL char */
                                 printf("\\0");
-                        }
-                        else {
+                        } else {
                                 printf("%c", current->data[i]);
                         }
                 }

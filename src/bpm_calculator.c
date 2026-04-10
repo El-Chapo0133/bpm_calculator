@@ -28,7 +28,6 @@ int main(int argc, char **argv) {
                 printf("No ID3v1 found :(\n");
         }
 
-
         tag_buffer = prepare_id3v2_tag_buffer(id3v2, buffer);
         tag_head = parse_id3v2_tags(tag_buffer, id3v2_calc_size(id3v2.size));
         print_tags(tag_head);
@@ -39,4 +38,3 @@ int main(int argc, char **argv) {
 
         return (EXIT_SUCCESS);
 }
-
