@@ -1,3 +1,4 @@
+#include "ID3v2_tag/id3v2_tag_parser.h"
 #include "mp3.h"
 
 int main(int argc, char **argv) {

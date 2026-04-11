@@ -26,8 +26,6 @@ typedef struct {
         char size[4];
 } ID3v2;
 
-#include "ID3v2_tag/id3v2_tag_parser.h"
-
 /* ID3v2 functions utils */
 int id3v2_calc_size(char size[4]);
 int id3v2_is_valid_char_tag(char c);
@@ -40,6 +38,5 @@ int has_id3v1(char *buffer, int buffer_size);
 int get_file_size(FILE *f);
 FILE *open_file_from_args(int argc, char **argv);
 char *malloc_and_load_file(FILE *f);
-
 
 #endif

@@ -10,21 +10,21 @@ int id3v2_calc_size(char size[4]) {
         int result = 0, i;
 
         /* size field needs to be shifted to add weigth
-         * first bit are the first 7, second the next 7 etc
-         * (7 because 8th is the sign)
+         * first bit are the first 8, second the next 8 etc
          *
          * To be put simple, 3 chars becomes 1 int
          *
-         * Exemple : 
+         * Exemple :
          * 00000000
          * 00000000
          * 00000001
          * 00000000
          * Becomes :
-         * 0000000000000000000100000000
+         * 00000000000000000000000100000000
+         * Which is an int :)
          */
         for (i = 0; i < 4; i++) {
-                result += size[3 - i] << (7 * i);
+                result += size[3 - i] << (8 * i);
         }
 
         return result;
@@ -34,12 +34,14 @@ void print_id3v2(ID3v2 id3v2) {
         int i;
 
         printf("= ID3v2 Print ==========\n");
-        printf(" %s - version %i.%i\n", id3v2.identifier, id3v2.major[0], id3v2.minor[0]);
+        printf(" %s - version %i.%i\n", id3v2.identifier, id3v2.major[0],
+               id3v2.minor[0]);
         printf(" Flags: ");
         for (i = 0; i < 8; i++) { /* prints 8 bits of the flags char */
                 printf("%i ", (id3v2.flags[0] >> i) && 1);
         }
-        printf("\n size : %i\n========================\n", id3v2_calc_size(id3v2.size));
+        printf("\n size : %i\n========================\n",
+               id3v2_calc_size(id3v2.size));
 }
 
 /**
@@ -47,8 +49,7 @@ void print_id3v2(ID3v2 id3v2) {
  * This is used to determine if it's a valid id3v2 TAG char
  */
 int id3v2_is_valid_char_tag(char c) {
-        return ((c >= '0') && (c <= '9')) ||
-               ((c >= 'A') && (c <= 'Z'));
+        return ((c >= '0') && (c <= '9')) || ((c >= 'A') && (c <= 'Z'));
 }
 
 /**
@@ -111,7 +112,6 @@ ID3v2 process_id3v2(char *buffer) {
 
         return (id3v2);
 }
-
 
 /**
  * Will check for ID3v2 "ID3" in the first 3 byte of the

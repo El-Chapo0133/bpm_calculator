@@ -1,3 +1,4 @@
+#include "id3v2_tag_parser.h"
 #include "../mp3.h"
 #include <assert.h>
 
@@ -14,7 +15,7 @@ char *prepare_id3v2_tag_buffer(ID3v2 id3v2, char *buffer) {
 }
 ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
         ID3v2_tag_tree *tag_tree_head;
-        int i, early_end = false;
+        int i;
         char tag_temp[5];
         ID3v2_tag *tag_head = NULL, *current;
         ID3v2_tag_header current_header;
@@ -27,25 +28,28 @@ ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
                 memcpy(&tag_temp, buffer + offset, 4);
                 if (!check_tag_exists(tag_tree_head, tag_temp)) {
                         /* checks for 4 `\0` which indicate the end of tag list
+                         * if not, check for id3v2 valid chars for a custom
+                         * tag_tree_head
                          */
-                        early_end = true;
-                        for (i = 0; i < 4; i++) {
-                                if (tag_temp[i] != 0) {
-                                        early_end = false;
-                                        break;
-                                }
-                        }
-                        /* TODO: try to find a size */
-                        if (early_end) {
-                                /* this should return the offset */
+                        if (is_tag_only_null(tag_temp) &&
+                            !is_tag_chars_valid(tag_temp))
                                 break;
-                        }
+                        /* here we expect a custom tag
+                         * lookup for a size in expected place
+                         * memcpy the 4 bytes of size */
+                        memcpy(&tag_temp, buffer + offset + 4, 4);
+                        if (is_tag_only_null(tag_temp))
+                                break;
+                        /* if the 4 bytes are not null,
+                         * proceed as if it's a normal TAG */
                 }
 
                 /* memcpy the header of the tag (tag, flags and size) */
                 memcpy(&current_header, buffer + offset,
                        ID3V2_TAG_HEADER_LENGTH);
                 tag_data_size = id3v2_calc_size(current_header.size);
+                if (tag_data_size == 0) /* incorrect tag, early end */
+                        break;
                 if (!tag_head) { /* first tag */
                         tag_head = create_new_tag(current_header);
                         current = tag_head;
@@ -62,13 +66,34 @@ ID3v2_tag *parse_id3v2_tags(char *buffer, int buffer_size) {
         free_tag_tree(tag_tree_head);
         return (tag_head);
 }
+
+int is_tag_chars_valid(char tag[4]) {
+        int i;
+        for (i = 0; i < 4; i++) {
+                if (!id3v2_is_valid_char_tag(tag[i])) {
+                        return (false);
+                }
+        }
+        return (true);
+}
+int is_tag_only_null(char tag[4]) {
+        int i;
+
+        for (i = 0; i < 4; i++) {
+                if (tag[i] != 0) {
+                        return (false);
+                }
+        }
+        return (true);
+}
+
 ID3v2_tag *create_new_tag(ID3v2_tag_header header) {
         ID3v2_tag *tag;
         char *buffer;
 
         tag = malloc(sizeof(ID3v2_tag));
-        assert(tag);
         buffer = malloc(id3v2_calc_size(header.size));
+        assert(tag);
         assert(buffer);
 
         /* can't memcpy(&tag, &header, sizeof(ID3v2_tag_header)); */

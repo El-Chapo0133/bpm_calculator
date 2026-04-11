@@ -18,7 +18,7 @@ ID3v2_tag_tree *load_id3v2_tag_tree() {
         char char_to_push;
         ID3v2_tag_tree *head, *current, *next;
 
-        head = create_new_node(' '); /* head of the tree */
+        head = create_new_node(NULL); /* head of the tree */
         current = head;
 
         for (i = 0; i < TAG_COUNT; i++) {
